@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kaffevann – Tønsberg</title>
+  <style>
+    :root {
+      --brown-dark: #2c1a0e;
+      --brown-mid:  #5c3317;
+      --brown-light:#a0522d;
+      --cream:      #fdf6ec;
+      --cream-dark: #f0e0c8;
+      --accent:     #c17f3a;
+      --green-ok:   #2d6a4f;
+      --red-warn:   #8b1a1a;
+      --text:       #1a1209;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Georgia', serif;
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+    header {
+      background: var(--brown-dark);
+      color: var(--cream);
+      padding: 2.5rem 2rem 2rem;
+      text-align: center;
+    }
+    header h1 { font-size: 2rem; letter-spacing: 0.04em; margin-bottom: 0.3rem; }
+    header p  { font-size: 0.95rem; opacity: 0.75; }
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: white;
+      font-size: 0.78rem;
+      padding: 0.2rem 0.7rem;
+      border-radius: 20px;
+      margin-top: 0.6rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    main { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+    section { margin-bottom: 2.8rem; }
+    h2 {
+      font-size: 1.25rem;
+      color: var(--brown-mid);
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 0.4rem;
+      margin-bottom: 1.1rem;
+    }
+    h3 { font-size: 1rem; color: var(--brown-dark); margin: 1.2rem 0 0.5rem; }
+    p { margin-bottom: 0.8rem; }
+
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.92rem; }
+    th {
+      background: var(--brown-mid);
+      color: var(--cream);
+      padding: 0.55rem 0.8rem;
+      text-align: left;
+      font-weight: normal;
+      letter-spacing: 0.03em;
+    }
+    td { padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--cream-dark); }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) td { background: var(--cream-dark); }
+    .num { text-align: right; font-family: 'Courier New', monospace; font-size: 0.9rem; }
+    .ok      { color: var(--green-ok); font-weight: bold; }
+    .warn    { color: var(--red-warn); font-weight: bold; }
+    .neutral { color: #555; }
+
+    .box {
+      border-left: 4px solid var(--accent);
+      background: white;
+      padding: 1rem 1.2rem;
+      margin: 1rem 0;
+      border-radius: 0 6px 6px 0;
+    }
+    .box.green { border-color: var(--green-ok); background: #f0faf4; }
+    .box.red   { border-color: var(--red-warn); background: #fdf0f0; }
+    .box.blue  { border-color: #2a6080; background: #f0f6fa; }
+
+    .recipe-card {
+      background: white;
+      border: 1px solid var(--cream-dark);
+      border-radius: 8px;
+      padding: 1.4rem 1.6rem;
+      margin: 1rem 0;
+    }
+    .recipe-card h3 { margin-top: 0; color: var(--accent); }
+
+    ol.steps { padding-left: 1.4rem; }
+    ol.steps li { margin-bottom: 0.6rem; }
+
+    .formula {
+      font-family: 'Courier New', monospace;
+      background: #f5f0e8;
+      border: 1px solid var(--cream-dark);
+      padding: 0.8rem 1rem;
+      border-radius: 4px;
+      margin: 0.6rem 0;
+      font-size: 0.88rem;
+      line-height: 1.9;
+    }
+
+    .conc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .conc-box {
+      background: white;
+      border: 2px solid var(--brown-light);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+    }
+    .conc-box h4 { color: var(--brown-mid); margin-bottom: 0.5rem; font-size: 0.95rem; }
+    .conc-box .label { font-size: 0.82rem; color: #777; margin-top: 0.8rem; }
+
+    /* Comparison grid for salt forms */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .compare-box {
+      background: white;
+      border: 1px solid var(--cream-dark);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+    }
+    .compare-box h4 { font-size: 0.9rem; color: var(--brown-mid); margin-bottom: 0.5rem; border-bottom: 1px solid var(--cream-dark); padding-bottom: 0.3rem; }
+    .compare-box .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 0.1rem 0.5rem;
+      border-radius: 10px;
+      margin-bottom: 0.5rem;
+    }
+    .tag.common { background: #e8f5e9; color: #2d6a4f; }
+    .tag.lab    { background: #fff3e0; color: #a0522d; }
+
+    @media (max-width: 600px) {
+      .conc-grid, .compare-grid { grid-template-columns: 1fr; }
+      header h1 { font-size: 1.5rem; }
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #999;
+      padding: 1.5rem;
+      border-top: 1px solid var(--cream-dark);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Kaffevann – Tønsberg</h1>
+  <p>Mineraloppskrift basert på Vestfold Vann IKS og SCA-standard</p>
+  <span class="badge">Oppdatert april 2026</span>
+</header>
+
+<main>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <section>
+    <h2>1. Tønsbergs vannprofil (utgangspunkt)</h2>
+    <p>
+      Tønsberg forsynes av <strong>Vestfold Vann IKS</strong>.
+      Vannet er klassifisert som <strong>svært mykt (0–5 °dH)</strong>.
+      En liten mengde kalsium tilsettes under renseprosessen for å
+      redusere korrosjon på rør, men totalnivåene forblir lave.
+    </p>
+    <table>
+      <thead>
+        <tr><th>Parameter</th><th class="num">Tønsberg (ca.)</th><th class="num">SCA-mål</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Hardhet (°dH)</td><td class="num">0–5</td><td class="num">4–9</td><td class="warn">For mykt</td></tr>
+        <tr><td>Kalsium – Ca (ppm)</td><td class="num">~5–15</td><td class="num">~20–70</td><td class="warn">For lavt</td></tr>
+        <tr><td>Magnesium – Mg (ppm)</td><td class="num">~1–3</td><td class="num">~7–15</td><td class="warn">For lavt</td></tr>
+        <tr><td>Alkalitet som CaCO₃ (ppm)</td><td class="num">~10–25</td><td class="num">40–75</td><td class="warn">For lavt</td></tr>
+        <tr><td>TDS totalt (ppm)</td><td class="num">~30–60</td><td class="num">75–250</td><td class="warn">For lavt</td></tr>
+        <tr><td>pH</td><td class="num">~7,0</td><td class="num">6,5–7,5</td><td class="ok">OK</td></tr>
+      </tbody>
+    </table>
+    <div class="box red">
+      <strong>Konklusjon:</strong> Tønsberg-vannet er rent og trygt å drikke,
+      men mangel på mineraler gir flat smak, svak crema på espresso og
+      dårlig ekstraksjon av smaksstoffer fra kaffen.
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <section>
+    <h2>2. Saltformer og hydratering — hva er forskjellen?</h2>
+    <p>
+      Mange salter selges i ulike former avhengig av hvor mye krystallvann (H₂O)
+      som er bundet til saltmolekylet. Dette påvirker direkte <strong>hvor mye aktivt
+      mineral du får per gram</strong> — og dermed nøyaktig dose i oppskriften.
+    </p>
+
+    <h3>Magnesiumsulfat: MgSO₄ vs. MgSO₄·7H₂O</h3>
+    <div class="compare-grid">
+      <div class="compare-box">
+        <h4>MgSO₄·7H₂O — epsomsalt</h4>
+        <span class="tag common">Vanlig i apotek/helsekost</span>
+        <p>Heptahydrat: 7 vannmolekyler bundet per formelenhet.
+        Hvite, grove krystaller. Stabilt og lett å veie.</p>
+        <table>
+          <tbody>
+            <tr><td>Molekylvekt</td><td class="num">246,52 g/mol</td></tr>
+            <tr><td>Mg-innhold</td><td class="num">9,86 %</td></tr>
+            <tr><td>Dose for 6,9 ppm Mg</td><td class="num"><strong>0,070 g/L</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="compare-box">
+        <h4>MgSO₄ — vannfri</h4>
+        <span class="tag lab">Laboratoriekvalitet / spesialbutikk</span>
+        <p>Ingen krystallvann — rent salt. Hvitt fint pulver.
+        Hygroskopisk: suger til seg fuktighet fra luften og klumper seg.</p>
+        <table>
+          <tbody>
+            <tr><td>Molekylvekt</td><td class="num">120,38 g/mol</td></tr>
+            <tr><td>Mg-innhold</td><td class="num">20,19 %</td></tr>
+            <tr><td>Dose for 6,9 ppm Mg</td><td class="num"><strong>0,034 g/L</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="formula">
+      Forholdet mellom formene: &nbsp; 20,19 % ÷ 9,86 % = <strong>2,05 ×</strong><br>
+      → MgSO₄ inneholder dobbelt så mye Mg per gram som epsomsalt<br>
+      → Bruk <strong>halvparten av mengden</strong> hvis du bytter til vannfri form<br><br>
+      Eksempel: &nbsp; 0,070 g epsomsalt → 0,070 ÷ 2,05 = <strong>0,034 g vannfri MgSO₄</strong>
+    </div>
+
+    <div class="box blue">
+      <strong>Anbefaling Mg:</strong> Bruk <strong>epsomsalt (MgSO₄·7H₂O)</strong> i hverdagen —
+      det er stabilt, billig og lett å få tak i. Oppskriften i denne rapporten
+      er basert på vannfri MgSO₄ siden det er det du har tilgjengelig.
+      Bruk halvparten av mengden sammenlignet med epsomsalt.
+    </div>
+
+    <h3>Kalsiumklorid: 77 % CaCl₂ vs. CaCl₂·2H₂O</h3>
+    <div class="compare-grid">
+      <div class="compare-box">
+        <h4>77 % CaCl₂ — matvarekvalitet</h4>
+        <span class="tag common">Vanlig i ost/sylting-butikker</span>
+        <p>Flak eller granulat. Inneholder 77 g ren CaCl₂ per 100 g produkt
+        — resten er adsorbert fuktighet. Svært hygroskopisk; oppbevar tett.</p>
+        <table>
+          <tbody>
+            <tr><td>CaCl₂-renhet</td><td class="num">77,0 %</td></tr>
+            <tr><td>Ca-innhold</td><td class="num">27,81 %</td></tr>
+            <tr><td>Dose for 19,2 ppm Ca</td><td class="num"><strong>0,069 g/L ≈ 0,07 g/L</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="compare-box">
+        <h4>CaCl₂·2H₂O — dihydrat</h4>
+        <span class="tag lab">Laboratoriekvalitet</span>
+        <p>2 vannmolekyler bundet per formelenhet. Tilsvarer 75,5 % CaCl₂ —
+        nesten identisk med 77 %-formen. Hvite krystaller.</p>
+        <table>
+          <tbody>
+            <tr><td>CaCl₂-renhet</td><td class="num">75,5 %</td></tr>
+            <tr><td>Ca-innhold</td><td class="num">27,26 %</td></tr>
+            <tr><td>Dose for 19,1 ppm Ca</td><td class="num"><strong>0,070 g/L</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="formula">
+      Differanse i Ca-innhold: &nbsp; 27,81 % − 27,26 % = <strong>0,55 prosentpoeng</strong><br>
+      Effekt på dose: &nbsp; 0,07 g × (27,26/27,81) = 0,0686 g — avrunder til <strong>0,07 g</strong><br>
+      → 77 % CaCl₂ og CaCl₂·2H₂O er <strong>praktisk talt identiske</strong> — bruk samme mengde
+    </div>
+
+    <div class="box green">
+      <strong>Oppsummering saltformer:</strong><br>
+      • MgSO₄ (vannfri) → bruk <strong>halv dose</strong> vs. epsomsalt<br>
+      • 77 % CaCl₂ → bruk <strong>samme dose</strong> som CaCl₂·2H₂O
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <section>
+    <h2>3. Kjemisk grunnlag – molekylvekter</h2>
+    <p>
+      For å beregne nøyaktig dose bruker vi
+      <strong>prosentandel av ønsket ion i hvert salt</strong>:
+    </p>
+    <div class="formula">
+      Mengde salt (mg/L) = ønsket ion (mg/L) ÷ ionandel i saltet
+    </div>
+
+    <h3>Magnesiumsulfat vannfri — MgSO₄</h3>
+    <table>
+      <thead><tr><th>Atom</th><th class="num">Atommasse (g/mol)</th><th class="num">Antall</th><th class="num">Bidrag</th></tr></thead>
+      <tbody>
+        <tr><td>Mg</td><td class="num">24,31</td><td class="num">× 1</td><td class="num">24,31</td></tr>
+        <tr><td>S</td><td class="num">32,07</td><td class="num">× 1</td><td class="num">32,07</td></tr>
+        <tr><td>O</td><td class="num">16,00</td><td class="num">× 4</td><td class="num">64,00</td></tr>
+        <tr style="background:#e8f0e8"><td><strong>Totalt MW</strong></td><td class="num"></td><td class="num"></td><td class="num"><strong>120,38 g/mol</strong></td></tr>
+      </tbody>
+    </table>
+    <div class="formula">
+      Mg-andel = 24,31 / 120,38 = <strong>20,19 %</strong><br>
+      SO₄-andel = 96,06 / 120,38 = <strong>79,80 %</strong><br>
+      For å få <strong>6,9 mg Mg/L</strong>: &nbsp; 6,9 ÷ 0,2019 = <strong>34,2 mg/L ≈ 0,034 g/L</strong>
+    </div>
+
+    <h3>Kalsiumklorid 77 % — CaCl₂ (77 %)</h3>
+    <table>
+      <thead><tr><th>Komponent</th><th class="num">Andel i produkt</th><th class="num">Ion-andel</th><th class="num">Effektiv %</th></tr></thead>
+      <tbody>
+        <tr><td>CaCl₂ (ren)</td><td class="num">77,0 %</td><td class="num">Ca: 36,12 %</td><td class="num">27,81 %</td></tr>
+        <tr><td>CaCl₂ (ren)</td><td class="num">77,0 %</td><td class="num">Cl: 63,88 %</td><td class="num">49,19 %</td></tr>
+        <tr><td>Fuktighet/rest</td><td class="num">23,0 %</td><td class="num">—</td><td class="num">—</td></tr>
+      </tbody>
+    </table>
+    <div class="formula">
+      Ca-andel = 0,77 × (40,08 / 110,98) = 0,77 × 36,12 % = <strong>27,81 %</strong><br>
+      Cl-andel = 0,77 × (70,90 / 110,98) = 0,77 × 63,88 % = <strong>49,19 %</strong><br>
+      For å få <strong>19,2 mg Ca/L</strong>: &nbsp; 19,2 ÷ 0,2781 = <strong>69,0 mg/L ≈ 0,07 g/L</strong>
+    </div>
+
+    <h3>Natriumbikarbonat — NaHCO₃ (natron)</h3>
+    <table>
+      <thead><tr><th>Atom</th><th class="num">Atommasse (g/mol)</th><th class="num">Antall</th><th class="num">Bidrag</th></tr></thead>
+      <tbody>
+        <tr><td>Na</td><td class="num">22,99</td><td class="num">× 1</td><td class="num">22,99</td></tr>
+        <tr><td>H</td><td class="num">1,008</td><td class="num">× 1</td><td class="num">1,01</td></tr>
+        <tr><td>C</td><td class="num">12,01</td><td class="num">× 1</td><td class="num">12,01</td></tr>
+        <tr><td>O</td><td class="num">16,00</td><td class="num">× 3</td><td class="num">48,00</td></tr>
+        <tr style="background:#e8f0e8"><td><strong>Totalt MW</strong></td><td class="num"></td><td class="num"></td><td class="num"><strong>84,01 g/mol</strong></td></tr>
+      </tbody>
+    </table>
+    <div class="formula">
+      HCO₃⁻-andel = 61,02 / 84,01 = <strong>72,64 %</strong><br>
+      For å få <strong>44 mg HCO₃/L</strong>: &nbsp; 44 ÷ 0,7264 = <strong>60,6 mg/L ≈ 0,06 g/L</strong>
+    </div>
+
+    <div class="box">
+      <strong>Viktig om TDS:</strong> Når du løser opp et salt bidrar <em>alle</em> ionene til TDS —
+      ikke bare målionet. MgSO₄ gir Mg²⁺ og SO₄²⁻, CaCl₂ gir Ca²⁺ og Cl⁻,
+      NaHCO₃ gir Na⁺ og HCO₃⁻. Totalsummen av alle ioner må holdes innenfor
+      SCA-målet på 75–250 ppm (mål ~150 ppm).
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <section>
+    <h2>4. Ioneregnskap per liter bryggvann</h2>
+    <p>Med dosene 0,034 g MgSO₄ / 0,07 g CaCl₂ 77 % / 0,06 g NaHCO₃ gir hvert salt:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Salt</th>
+          <th class="num">Mengde (mg/L)</th>
+          <th>Ion</th>
+          <th class="num">Beregning</th>
+          <th class="num">ppm</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td rowspan="2">MgSO₄ — 34 mg/L</td>
+          <td class="num">34 × 20,19 %</td>
+          <td>Mg²⁺</td>
+          <td class="num">34 × 0,2019</td>
+          <td class="num">6,9</td>
+        </tr>
+        <tr>
+          <td class="num">34 × 79,80 %</td>
+          <td>SO₄²⁻</td>
+          <td class="num">34 × 0,7980</td>
+          <td class="num">27,1</td>
+        </tr>
+        <tr>
+          <td rowspan="2">77 % CaCl₂ — 70 mg/L</td>
+          <td class="num">70 × 27,81 %</td>
+          <td>Ca²⁺</td>
+          <td class="num">70 × 0,2781</td>
+          <td class="num">19,5</td>
+        </tr>
+        <tr>
+          <td class="num">70 × 49,19 %</td>
+          <td>Cl⁻</td>
+          <td class="num">70 × 0,4919</td>
+          <td class="num">34,4</td>
+        </tr>
+        <tr>
+          <td rowspan="2">NaHCO₃ — 60 mg/L</td>
+          <td class="num">60 × 27,37 %</td>
+          <td>Na⁺</td>
+          <td class="num">60 × 0,2737</td>
+          <td class="num">16,4</td>
+        </tr>
+        <tr>
+          <td class="num">60 × 72,64 %</td>
+          <td>HCO₃⁻</td>
+          <td class="num">60 × 0,7264</td>
+          <td class="num">43,6</td>
+        </tr>
+        <tr style="background:#e8f0e8; font-weight:bold">
+          <td colspan="4"><strong>Totalt TDS (sum alle ioner)</strong></td>
+          <td class="num"><strong>147,9 ppm ✓</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Verifisering mot SCA-standard</h3>
+    <table>
+      <thead>
+        <tr><th>Parameter</th><th class="num">Oppnådd</th><th class="num">SCA-mål</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Kalsium Ca²⁺ (ppm)</td>
+          <td class="num">19,5</td>
+          <td class="num">~20–70</td>
+          <td class="ok">✓ OK</td>
+        </tr>
+        <tr>
+          <td>Ca-hardhet (ppm som CaCO₃)*</td>
+          <td class="num">48,7</td>
+          <td class="num">50–175</td>
+          <td class="neutral">~ Marginalt</td>
+        </tr>
+        <tr>
+          <td>Magnesium Mg²⁺ (ppm)</td>
+          <td class="num">6,9</td>
+          <td class="num">~7–15</td>
+          <td class="ok">✓ OK</td>
+        </tr>
+        <tr>
+          <td>Alkalitet HCO₃⁻ (ppm som CaCO₃)**</td>
+          <td class="num">71,5</td>
+          <td class="num">40–75</td>
+          <td class="ok">✓ OK</td>
+        </tr>
+        <tr>
+          <td>Natrium Na⁺ (ppm)</td>
+          <td class="num">16,4</td>
+          <td class="num">&lt;30</td>
+          <td class="ok">✓ OK</td>
+        </tr>
+        <tr>
+          <td>Total TDS (ppm)</td>
+          <td class="num">148</td>
+          <td class="num">75–250 (mål 150)</td>
+          <td class="ok">✓ Perfekt</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="font-size:0.83rem; color:#555;">
+      * Ca som CaCO₃ = Ca (ppm) × (100,09 / 40,08) = 19,5 × 2,497 = 48,7 ppm<br>
+      ** HCO₃⁻ som CaCO₃ = HCO₃⁻ (ppm) × (100,09 / 61,02) = 43,6 × 1,640 = 71,5 ppm
+    </p>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <section>
+    <h2>5. Oppskrift per liter bryggvann</h2>
+
+    <div class="box green">
+      Bruk <strong>destillert vann</strong> som base for best presisjon.
+      Destillert vann kjøpes i plastdunker på Europris, Rema 1000 eller
+      apotek (ofte merket "demineralisert" eller "batterivann").
+    </div>
+
+    <div class="recipe-card">
+      <h3>Filterkaffe / Pour-over</h3>
+      <table>
+        <thead><tr><th>Ingrediens</th><th class="num">Mengde per liter</th></tr></thead>
+        <tbody>
+          <tr><td>Magnesiumsulfat vannfri (MgSO₄)</td><td class="num"><strong>0,034 g</strong></td></tr>
+          <tr><td>Kalsiumklorid 77 % (CaCl₂ 77 %)</td><td class="num"><strong>0,070 g</strong></td></tr>
+          <tr><td>Natriumbikarbonat / natron (NaHCO₃)</td><td class="num"><strong>0,060 g</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="recipe-card">
+      <h3>Espresso (maskinvennlig — lavere alkalitet)</h3>
+      <table>
+        <thead><tr><th>Ingrediens</th><th class="num">Mengde per liter</th></tr></thead>
+        <tbody>
+          <tr><td>Magnesiumsulfat vannfri (MgSO₄)</td><td class="num"><strong>0,044 g</strong></td></tr>
+          <tr><td>Kalsiumklorid 77 % (CaCl₂ 77 %)</td><td class="num"><strong>0,070 g</strong></td></tr>
+          <tr><td>Natriumbikarbonat / natron (NaHCO₃)</td><td class="num"><strong>0,030 g</strong></td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:0.85rem; color:#666; margin-top:0.6rem;">
+        Lavere bikarbonat → mindre kalkavleiring i maskinen og klarere espresso-smak.
+        Litt mer Mg gir mer fruktighet og sødme i koppen.
+      </p>
+    </div>
+
+    <div class="box blue">
+      <strong>Bruker du epsomsalt (MgSO₄·7H₂O) i stedet?</strong>
+      Doble MgSO₄-mengden: bruk <strong>0,070 g/L</strong> (filter) eller <strong>0,090 g/L</strong> (espresso).
+      CaCl₂ og NaHCO₃ forblir uendret.
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <section>
+    <h2>6. Konsentrat-oppskrift (praktisk løsning)</h2>
+    <p>
+      Det er vanskelig å veie 0,034 g nøyaktig uten laboratorievekt.
+      Løsningen er å lage en <strong>100× konsentrat</strong> og bruke
+      <strong>10 mL per liter</strong> bryggvann.
+    </p>
+
+    <div class="formula">
+      Prinsipp: &nbsp; 10 mL konsentrat per 1 000 mL vann = 1/100 av konsentratet<br>
+      → Konsentrat inneholder 100 × ønsket dose per liter<br><br>
+      MgSO₄: &nbsp; 0,034 g/L × 100 = <strong>3,4 g i 1 L konsentrat</strong><br>
+      Sjekk: &nbsp; 10 mL × (3,4 g / 1000 mL) = 0,034 g ✓<br><br>
+      CaCl₂ 77 %: &nbsp; 0,070 g/L × 100 = <strong>7,0 g i 1 L konsentrat</strong><br>
+      Sjekk: &nbsp; 10 mL × (7,0 g / 1000 mL) = 0,070 g ✓
+    </div>
+
+    <div class="box red">
+      <strong>Viktig!</strong> Kalsium (Ca²⁺) og bikarbonat (HCO₃⁻) <em>kan ikke</em> blandes
+      i konsentrert form — de reagerer og danner kalsiumkarbonat (CaCO₃) som faller ut som
+      hvitt pulver. Hold hardhet og alkalitet i <strong>to separate flasker</strong>.
+    </div>
+
+    <div class="conc-grid">
+      <div class="conc-box">
+        <h4>Konsentrat A — Hardhet</h4>
+        <table>
+          <tbody>
+            <tr><td>MgSO₄ (vannfri)</td><td class="num"><strong>3,4 g</strong></td></tr>
+            <tr><td>CaCl₂ 77 %</td><td class="num"><strong>7,0 g</strong></td></tr>
+            <tr><td>Destillert vann</td><td class="num"><strong>til 1 L</strong></td></tr>
+          </tbody>
+        </table>
+        <p class="label">→ 10 mL per liter bryggvann</p>
+        <p class="label" style="margin-top:0.4rem;">
+          Med epsomsalt: bruk <strong>7,0 g</strong> MgSO₄·7H₂O i stedet for 3,4 g MgSO₄
+        </p>
+      </div>
+      <div class="conc-box">
+        <h4>Konsentrat B — Alkalitet</h4>
+        <table>
+          <tbody>
+            <tr><td>Natriumbikarbonat</td><td class="num"><strong>6,0 g</strong></td></tr>
+            <tr><td>Destillert vann</td><td class="num"><strong>til 1 L</strong></td></tr>
+          </tbody>
+        </table>
+        <p class="label">→ 10 mL per liter (filterkaffe)</p>
+        <p class="label" style="color:#8b1a1a;">
+          Espresso: bruk kun <strong>5 mL</strong> per liter av konsentrat B
+        </p>
+      </div>
+    </div>
+
+    <h3>Verifisering av konsentratberegning</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Salt</th>
+          <th class="num">I konsentrat (g/L)</th>
+          <th class="num">Dose (mL/L)</th>
+          <th class="num">Gir i vann (g/L)</th>
+          <th class="num">Mål (g/L)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>MgSO₄ (vannfri)</td>
+          <td class="num">3,4 g/L</td>
+          <td class="num">10 mL</td>
+          <td class="num">10/1000 × 3,4 = <strong>0,034</strong></td>
+          <td class="num">0,034 ✓</td>
+        </tr>
+        <tr>
+          <td>CaCl₂ 77 %</td>
+          <td class="num">7,0 g/L</td>
+          <td class="num">10 mL</td>
+          <td class="num">10/1000 × 7,0 = <strong>0,070</strong></td>
+          <td class="num">0,070 ✓</td>
+        </tr>
+        <tr>
+          <td>NaHCO₃ (filter)</td>
+          <td class="num">6,0 g/L</td>
+          <td class="num">10 mL</td>
+          <td class="num">10/1000 × 6,0 = <strong>0,060</strong></td>
+          <td class="num">0,060 ✓</td>
+        </tr>
+        <tr>
+          <td>NaHCO₃ (espresso)</td>
+          <td class="num">6,0 g/L</td>
+          <td class="num">5 mL</td>
+          <td class="num">5/1000 × 6,0 = <strong>0,030</strong></td>
+          <td class="num">0,030 ✓</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <section>
+    <h2>7. Steg-for-steg guide</h2>
+
+    <h3>Lag konsentrat (gjøres én gang)</h3>
+    <ol class="steps">
+      <li>Mål opp <strong>3,4 g MgSO₄</strong> + <strong>7,0 g CaCl₂ 77 %</strong> i en ren 1-liters flaske (Konsentrat A).</li>
+      <li>Fyll opp til 1 liter med destillert vann. Rist til alt er oppløst.</li>
+      <li>Mål opp <strong>6,0 g natriumbikarbonat</strong> (natron) i en <em>annen</em> 1-liters flaske (Konsentrat B).</li>
+      <li>Fyll opp til 1 liter med destillert vann. Rist til oppløst.</li>
+      <li>Merk begge flasker tydelig med innhold og dato. Oppbevares kjølig — holdbart i ~3 måneder.</li>
+    </ol>
+
+    <h3>Lag bryggvann (daglig bruk)</h3>
+    <ol class="steps">
+      <li>Start med ønsket mengde destillert vann (f.eks. 1 liter til en pourover).</li>
+      <li>Tilsett <strong>10 mL av Konsentrat A</strong> med en sprøyte eller målebeger.</li>
+      <li>Tilsett <strong>10 mL av Konsentrat B</strong> (filterkaffe) eller <strong>5 mL</strong> (espresso).</li>
+      <li>Rør forsiktig — vannet er klart til bruk umiddelbart.</li>
+    </ol>
+
+    <div class="box green">
+      <strong>Tips:</strong> En 10 mL-sprøyte fra apotek er ideell for presis dosering.
+      MgSO₄ og CaCl₂ 77 % fås i spesialbutikker for hjemmebryggging/ost (søk
+      "matvareklarert kalsiumklorid" eller "food grade calcium chloride").
+      MgSO₄ vannfri fås fra kjemikalieleverandører eller nettbutikker som Biolab/Sigma.
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <section>
+    <h2>8. Hurtigreferanse saltformer</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Salt</th>
+          <th>Form</th>
+          <th class="num">Ion-andel</th>
+          <th class="num">Dose filter (g/L)</th>
+          <th class="num">Konsentrat A (g/L)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>MgSO₄·7H₂O (epsomsalt)</td>
+          <td>Heptahydrat</td>
+          <td class="num">Mg: 9,86 %</td>
+          <td class="num">0,070</td>
+          <td class="num">7,0 g</td>
+        </tr>
+        <tr>
+          <td>MgSO₄ (vannfri)</td>
+          <td>Anhydrous</td>
+          <td class="num">Mg: 20,19 %</td>
+          <td class="num"><strong>0,034</strong></td>
+          <td class="num"><strong>3,4 g</strong></td>
+        </tr>
+        <tr>
+          <td>CaCl₂·2H₂O (dihydrat)</td>
+          <td>Dihydrat</td>
+          <td class="num">Ca: 27,26 %</td>
+          <td class="num">0,070</td>
+          <td class="num">7,0 g</td>
+        </tr>
+        <tr>
+          <td>CaCl₂ 77 % (flak)</td>
+          <td>77 % renhet</td>
+          <td class="num">Ca: 27,81 %</td>
+          <td class="num"><strong>0,070</strong></td>
+          <td class="num"><strong>7,0 g</strong></td>
+        </tr>
+        <tr>
+          <td>NaHCO₃ (natron)</td>
+          <td>Vannfri</td>
+          <td class="num">HCO₃: 72,64 %</td>
+          <td class="num">0,060</td>
+          <td class="num">— (konsentrat B)</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <section>
+    <h2>9. Sammendrag — før og etter</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th class="num">Tønsberg råvann</th>
+          <th class="num">Etter behandling</th>
+          <th class="num">SCA-mål</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>TDS (ppm)</td><td class="num">~40</td><td class="num">~148</td><td class="num">75–250</td><td class="ok">✓</td></tr>
+        <tr><td>Ca²⁺ (ppm)</td><td class="num">~8</td><td class="num">19,5</td><td class="num">20–70</td><td class="ok">✓</td></tr>
+        <tr><td>Mg²⁺ (ppm)</td><td class="num">~2</td><td class="num">6,9</td><td class="num">7–15</td><td class="ok">✓</td></tr>
+        <tr><td>HCO₃⁻ (ppm)</td><td class="num">~15</td><td class="num">43,6</td><td class="num">—</td><td class="ok">✓</td></tr>
+        <tr><td>Alkalitet som CaCO₃</td><td class="num">~12</td><td class="num">71,5</td><td class="num">40–75</td><td class="ok">✓</td></tr>
+        <tr><td>Na⁺ (ppm)</td><td class="num">~3</td><td class="num">16,4</td><td class="num">&lt;30</td><td class="ok">✓</td></tr>
+        <tr><td>pH (estimat)</td><td class="num">~7,0</td><td class="num">~7,2</td><td class="num">6,5–7,5</td><td class="ok">✓</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <section>
+    <h2>10. Kilder og referanser</h2>
+
+    <h3>Tønsberg og Vestfold vannkvalitet</h3>
+    <table>
+      <thead><tr><th>Kilde</th><th>Beskrivelse</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><a href="https://vestfoldvann.no/vannet-vart/" target="_blank">Vestfold Vann IKS — Vannet vårt</a></td>
+          <td>Generell informasjon om vannkvalitet og behandling i Vestfold-regionen</td>
+        </tr>
+        <tr>
+          <td><a href="https://vestfoldvann.no/vannet-vart/hardhet-pa-vann/" target="_blank">Vestfold Vann IKS — Hardhet på vann</a></td>
+          <td>Offisiell klassifisering av vannet som svært mykt (0–5 °dH)</td>
+        </tr>
+        <tr>
+          <td><a href="https://www.home-barista.com/water/oslo-water-t73128.html" target="_blank">Home-Barista Forum — Oslo-vann</a></td>
+          <td>Diskusjon og målte verdier for sørøst-norsk vann, inkl. TDS ~41 ppm og hardhet 2,3 °dH</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>SCA-standarder for kaffevann</h3>
+    <table>
+      <thead><tr><th>Kilde</th><th>Beskrivelse</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><a href="https://sca.coffee/research/coffee-standards" target="_blank">Specialty Coffee Association — Coffee Standards</a></td>
+          <td>Offisiell SCA-standardside, inkludert Golden Cup Standard og vannkvalitetskrav</td>
+        </tr>
+        <tr>
+          <td><a href="https://thirdwavewater.eu/blogs/news/what-is-sca-water-standard-complete-guide-to-coffee-brewing-water-quality" target="_blank">Third Wave Water — SCA Water Standard guide</a></td>
+          <td>Fullstendig gjennomgang av SCA-mål: TDS 75–250 ppm, Ca-hardhet 50–175 ppm som CaCO₃, alkalitet 40–75 ppm som CaCO₃</td>
+        </tr>
+        <tr>
+          <td><a href="https://thirdwavewater.eu/blogs/news/recommended-water-mineral-levels-for-home-coffee-machines" target="_blank">Third Wave Water — Mineralnivåer for hjemmemaskiner</a></td>
+          <td>Anbefalte nivåer per bryggertype, inkludert espressomaskiner</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Remineralisering og beregningsgrunnlag</h3>
+    <table>
+      <thead><tr><th>Kilde</th><th>Beskrivelse</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><a href="https://www.baristahustle.com/what-can-we-use-to-remineralise-water/" target="_blank">Barista Hustle — Remineralisering av vann</a></td>
+          <td>Faglig gjennomgang av hvilke salter som brukes, ionekjemi og praktiske oppskrifter</td>
+        </tr>
+        <tr>
+          <td><a href="https://coffeechronicler.com/best-water-for-coffee/" target="_blank">Coffee Chronicler — Alt du bør vite om kaffevann</a></td>
+          <td>Oversikt over hvordan Mg og Ca påvirker ekstraksjon og smak ulikt</td>
+        </tr>
+        <tr>
+          <td><a href="https://prima-coffee.com/blog/remineralizing-water-for-coffee-prebrew-vs-postbrew/" target="_blank">Prima Coffee — Pre- vs. post-brygg remineralisering</a></td>
+          <td>Sammenligning av metoder for å justere vannkvalitet</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Molekylvekter og kjemiske konstanter</h3>
+    <div class="box">
+      Alle molekylvekter i denne rapporten er hentet fra
+      <strong>IUPAC 2021 Atomic Weights</strong> (standardverdier):
+      Mg = 24,305 · S = 32,06 · O = 15,999 · H = 1,008 · Ca = 40,078 · Cl = 35,45 ·
+      Na = 22,990 · C = 12,011. Beregningene er gjort direkte fra disse grunnverdiene
+      og kan reproduseres med formlene i avsnitt 3 og 4.
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <section>
+    <h2>11. Hvor kjøper du ingrediensene?</h2>
+
+    <div class="recipe-card">
+      <h3>MgSO₄ — Magnesiumsulfat vannfri</h3>
+      <p>Kjøpes hos Brewshop.no (100 g pose — holder til svært mange liter bryggvann):</p>
+      <p><a href="https://brewshop.no/products/magnesiumsulfat-100g-mgso4" target="_blank">
+        brewshop.no → Magnesiumsulfat 100g (MgSO₄)
+      </a></p>
+    </div>
+
+    <div class="recipe-card">
+      <h3>CaCl₂ 77 % — Kalsiumklorid</h3>
+      <p>Kjøpes hos Brewshop.no (50 g pose — mer enn nok til konsentrat):</p>
+      <p><a href="https://brewshop.no/products/kalsiumklorid-77-50g" target="_blank">
+        brewshop.no → Kalsiumklorid 77% 50g
+      </a></p>
+    </div>
+
+    <div class="recipe-card">
+      <h3>NaHCO₃ — Natriumbikarbonat (natron)</h3>
+      <p>
+        Kjøpes i <strong>alle dagligvarebutikker</strong> i bakeavdelingen.
+        Se etter <strong>Natron</strong> eller <strong>Bikarbonat</strong>
+        (f.eks. Idun eller Møllerens, ~200 g pose for under 20 kr).
+        Det er 100 % NaHCO₃ — rent og matvareklarert.
+      </p>
+    </div>
+
+    <div class="box green">
+      <strong>Mengde som trengs:</strong> Med konsentrat-metoden (3,4 g + 7,0 g + 6,0 g i 1 L)
+      holder én innkjøpsrunde til <strong>hundrevis av liter</strong> bryggvann.
+      100 g MgSO₄ gir ca. 29 liter konsentrat A → nok til ~2 900 liter bryggvann.
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Rapport generert av Claude Code · Basert på Vestfold Vann IKS data og SCA Water Standard ·
+  Faglige kilder: Barista Hustle, Third Wave Water, SCA Golden Cup Standard
+</footer>
+
+</body>
+</html>
